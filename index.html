@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İdari Yönetim Uygulaması - Gantt Chart</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>İdari Yönetim Uygulaması - Faz 1</h1>
+            <p class="project-info">1 Temmuz - 10 Ekim 2025 (15 Hafta) | Aragon Bilişim</p>
+            <div class="controls">
+                <button id="addTask" class="btn btn-primary">Görev Ekle</button>
+                <button id="autoSchedule" class="btn btn-warning">Otomatik Planla</button>
+                <div class="zoom-controls">
+                    <button id="zoomOut" class="btn btn-outline" title="Uzaklaştır">🔍-</button>
+                    <span id="zoomLevel">100%</span>
+                    <button id="zoomIn" class="btn btn-outline" title="Yakınlaştır">🔍+</button>
+                    <button id="zoomReset" class="btn btn-outline" title="Sıfırla">⟲</button>
+                </div>
+                <button id="saveProject" class="btn btn-success">Projeyi Kaydet</button>
+                <button id="exportChart" class="btn btn-secondary">Grafik Dışa Aktar</button>
+                <button id="toggleView" class="btn btn-info">Görünüm Değiştir</button>
+            </div>
+        </header>
+
+        <div class="project-overview">
+            <div class="phase-summary">
+                <h3>Proje Fazları</h3>
+                <div class="phase-cards">
+                    <div class="phase-card">
+                        <h4>Bölüm 1: Sistem Mimarı</h4>
+                        <span class="phase-weeks">3 Hafta</span>
+                    </div>
+                    <div class="phase-card">
+                        <h4>Bölüm 2: Kullanıcı Yönetimi</h4>
+                        <span class="phase-weeks">3 Hafta</span>
+                    </div>
+                    <div class="phase-card">
+                        <h4>Bölüm 3: Personel Yönetimi</h4>
+                        <span class="phase-weeks">4 Hafta</span>
+                    </div>
+                    <div class="phase-card">
+                        <h4>Bölüm 4: İş Yönetimi</h4>
+                        <span class="phase-weeks">3 Hafta</span>
+                    </div>
+                    <div class="phase-card">
+                        <h4>Bölüm 5: Bildirim & Analitik</h4>
+                        <span class="phase-weeks">2 Hafta</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <h3>Durum Göstergeleri</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="status-indicator not-started"></div>
+                    <span>Başlanmadı</span>
+                </div>
+                <div class="legend-item">
+                    <div class="status-indicator in-progress"></div>
+                    <span>Devam Ediyor</span>
+                </div>
+                <div class="legend-item">
+                    <div class="status-indicator completed"></div>
+                    <span>Tamamlandı</span>
+                </div>
+                <div class="legend-item">
+                    <div class="status-indicator delayed"></div>
+                    <span>Gecikmiş</span>
+                </div>
+                <div class="legend-item">
+                    <div class="status-indicator critical"></div>
+                    <span>Kritik</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="gantt-container">
+            <div class="gantt-chart">
+                <div class="gantt-header">
+                    <div class="task-header">
+                        <div class="task-name">Görev / Modül</div>
+                        <div class="task-info">Bilgiler</div>
+                    </div>
+                    <div class="timeline-header" id="timelineHeader"></div>
+                </div>
+                <div class="gantt-body" id="ganttBody"></div>
+            </div>
+        </div>
+
+        <div class="bottom-panel">
+            <div class="notes-panel" id="notesPanel">
+                <h3>Görev Notları</h3>
+                <div class="notes-content">
+                    <p>Bir görev seçerek notlarını görüntüleyin ve düzenleyin</p>
+                </div>
+            </div>
+
+            <div class="progress-panel">
+                <h3>Proje İlerlemesi</h3>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Toplam Görev:</span>
+                        <span class="stat-value" id="totalTasks">15</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Tamamlanan:</span>
+                        <span class="stat-value" id="completedTasks">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">İlerleme:</span>
+                        <span class="stat-value" id="progressPercentage">0%</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for editing tasks -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Görev Detayları</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskName">Görev Adı:</label>
+                        <input type="text" id="taskName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Açıklama:</label>
+                        <textarea id="taskDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="startDate">Başlangıç Tarihi:</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">Bitiş Tarihi:</label>
+                        <input type="date" id="endDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskStatus">Durum:</label>
+                        <select id="taskStatus">
+                            <option value="not-started">Başlanmadı</option>
+                            <option value="in-progress">Devam Ediyor</option>
+                            <option value="completed">Tamamlandı</option>
+                            <option value="delayed">Gecikmiş</option>
+                            <option value="critical">Kritik</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Öncelik:</label>
+                        <select id="taskPriority">
+                            <option value="low">Düşük</option>
+                            <option value="medium">Orta</option>
+                            <option value="high">Yüksek</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskProgress">İlerleme (%):</label>
+                        <input type="range" id="taskProgress" min="0" max="100" value="0">
+                        <span id="progressValue">0%</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskNotes">Notlar:</label>
+                        <textarea id="taskNotes" rows="4" placeholder="Bu görev hakkında notlar ekleyin..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPhase">Faz:</label>
+                        <select id="taskPhase">
+                            <option value="1">Bölüm 1: Sistem Mimarı</option>
+                            <option value="2">Bölüm 2: Kullanıcı Yönetimi</option>
+                            <option value="3">Bölüm 3: Personel Yönetimi</option>
+                            <option value="4">Bölüm 4: İş Yönetimi</option>
+                            <option value="5">Bölüm 5: Bildirim & Analitik</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="saveTask" class="btn btn-primary">Görevi Kaydet</button>
+                <button type="button" id="deleteTask" class="btn btn-danger">Görevi Sil</button>
+                <button type="button" class="btn btn-secondary close-modal">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
